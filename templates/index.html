@@ -1,807 +1,1143 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>OncoVision AI – Breast Cancer Analysis</title>
-    <meta name="description" content="AI-powered breast ultrasound analysis platform for tumor detection and segmentation using deep learning.">
-    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OncoVision AI – Breast Cancer Analysis Platform</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@300;400;500&display=swap"
+        rel="stylesheet" />
     <style>
-        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
 
         :root {
-            --cyan:        #00d4ff;
-            --cyan-dim:    rgba(0,212,255,0.12);
-            --cyan-glow:   rgba(0,212,255,0.4);
-            --teal:        #0891b2;
-            --teal-dark:   #065f78;
-            --green:       #10b981;
-            --green-glow:  rgba(16,185,129,0.3);
-            --red:         #f43f5e;
-            --red-glow:    rgba(244,63,94,0.3);
-            --amber:       #f59e0b;
-            --bg0:         #020b18;
-            --bg1:         #071525;
-            --bg2:         #0c1f36;
-            --bg3:         #122845;
-            --glass:       rgba(10,22,40,0.8);
-            --glass2:      rgba(12,31,54,0.6);
-            --border:      rgba(0,212,255,0.1);
-            --border-hi:   rgba(0,212,255,0.3);
-            --text1:       #f0f9ff;
-            --text2:       #8db8cc;
-            --text3:       #3d6a85;
-            --radius:      20px;
-            --radius-sm:   12px;
+            --bg: #080f18;
+            --surface: #0d1a27;
+            --card: #0f2035;
+            --border: rgba(0, 200, 255, 0.12);
+            --cyan: #00d4ff;
+            --cyan-dim: rgba(0, 212, 255, 0.15);
+            --cyan-glow: rgba(0, 212, 255, 0.35);
+            --teal: #00b4d8;
+            --text: #cce8f4;
+            --muted: #5a8099;
+            --white: #e8f4ff;
+            --success: #00e5a0;
+            --warning: #ffc94d;
         }
 
-        html { scroll-behavior: smooth; }
+        html,
         body {
-            font-family: 'Inter', system-ui, sans-serif;
-            background: var(--bg0);
-            color: var(--text1);
             min-height: 100vh;
-            overflow-x: hidden;
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 15px;
+            line-height: 1.6;
         }
 
-        /* ═══ ANIMATED BACKGROUND ═══ */
-        .bg-wrap { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
-        .bg-gradient {
-            position: absolute; inset: 0;
-            background:
-                radial-gradient(ellipse 100% 60% at 0% 0%,   rgba(8,145,178,0.18) 0%, transparent 55%),
-                radial-gradient(ellipse 70%  70% at 100% 90%, rgba(0,212,255,0.08) 0%, transparent 55%),
-                radial-gradient(ellipse 50%  40% at 50% 50%,  rgba(2,11,24,0.9)   0%, transparent 100%),
-                #020b18;
+        /* ── animated background ── */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background: 
+                radial-gradient(circle at 50% 50%, rgba(0, 212, 255, 0.08) 0%, transparent 80%),
+                url('/static/bg_futuristic.png') no-repeat center center;
+            background-size: cover;
+            pointer-events: none;
+            animation: breathe 12s ease-in-out infinite;
         }
-        .bg-grid {
-            position: absolute; inset: 0; opacity: 0.035;
-            background-image:
-                linear-gradient(rgba(0,212,255,1) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(0,212,255,1) 1px, transparent 1px);
-            background-size: 70px 70px;
-        }
-        .bg-orb {
-            position: absolute; border-radius: 50%;
-            filter: blur(80px); animation: orbFloat 15s ease-in-out infinite;
-        }
-        .bg-orb1 { width: 600px; height: 600px; top: -200px; left: -150px; background: rgba(8,145,178,0.12); animation-delay: 0s; }
-        .bg-orb2 { width: 400px; height: 400px; bottom: -100px; right: -100px; background: rgba(0,212,255,0.07); animation-delay: -6s; }
-        .bg-orb3 { width: 300px; height: 300px; top: 40%; left: 60%; background: rgba(16,185,129,0.05); animation-delay: -10s; }
-        @keyframes orbFloat {
-            0%,100% { transform: translate(0,0) scale(1); }
-            33%      { transform: translate(30px,-40px) scale(1.05); }
-            66%      { transform: translate(-20px,20px) scale(0.95); }
-        }
-        .scanline {
-            position: absolute; left: 0; right: 0; height: 3px; pointer-events: none; z-index: 2;
-            background: linear-gradient(90deg, transparent 0%, rgba(0,212,255,0.15) 40%, rgba(0,212,255,0.3) 50%, rgba(0,212,255,0.15) 60%, transparent 100%);
-            animation: scan 10s linear infinite;
-        }
-        @keyframes scan { 0%{top:-3px} 100%{top:100vh} }
 
-        /* ═══ LAYOUT ═══ */
-        .shell { position: relative; z-index: 1; max-width: 1600px; margin: 0 auto; padding: 0 2.5rem 5rem; }
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: 2;
+            background: radial-gradient(circle, transparent 30%, rgba(8, 15, 24, 0.6) 100%);
+            pointer-events: none;
+        }
 
-        /* ═══ NAVBAR ═══ */
-        .nav {
-            display: flex; align-items: center; justify-content: space-between;
-            padding: 1.8rem 0 1.5rem;
-            border-bottom: 1px solid var(--border);
+        @keyframes breathe {
+            0%, 100% { opacity: 0.7; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.05); }
         }
-        .nav-brand { display: flex; align-items: center; gap: 1.2rem; }
-        .nav-logo {
-            width: 54px; height: 54px; border-radius: 16px;
-            background: linear-gradient(135deg, #065f78, #00d4ff);
-            display: flex; align-items: center; justify-content: center;
-            font-size: 1.7rem; flex-shrink: 0;
-            box-shadow: 0 0 0 1px rgba(0,212,255,0.3), 0 0 30px rgba(0,212,255,0.4);
-            animation: logoPulse 4s ease-in-out infinite;
-        }
-        @keyframes logoPulse {
-            0%,100% { box-shadow: 0 0 0 1px rgba(0,212,255,0.3), 0 0 30px rgba(0,212,255,0.35); }
-            50%      { box-shadow: 0 0 0 1px rgba(0,212,255,0.5), 0 0 50px rgba(0,212,255,0.55); }
-        }
-        .nav-wordmark { font-family: 'Space Grotesk', sans-serif; font-size: 1.9rem; font-weight: 800; letter-spacing: -0.04em; background: linear-gradient(120deg, #fff 20%, #00d4ff 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
-        .nav-sub { font-size: 0.72rem; color: var(--text3); text-transform: uppercase; letter-spacing: 0.12em; margin-top: 1px; }
-        .nav-pills { display: flex; align-items: center; gap: 0.75rem; }
-        .pill {
-            display: flex; align-items: center; gap: 0.45rem;
-            padding: 0.5rem 1.1rem; border-radius: 50px; font-size: 0.8rem; font-weight: 500;
-        }
-        .pill-online { background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.3); color: #34d399; }
-        .pill-model  { background: rgba(0,212,255,0.08);  border: 1px solid rgba(0,212,255,0.2);  color: var(--cyan); }
-        .dot-blink { width: 7px; height: 7px; border-radius: 50%; background: currentColor; animation: blink 2s ease-in-out infinite; }
-        @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.25} }
 
-        /* ═══ HERO ═══ */
-        .hero { text-align: center; padding: 2rem 2rem 1.5rem; position: relative; }
-        .hero-eyebrow {
-            display: inline-flex; align-items: center; gap: 0.6rem;
-            padding: 0.5rem 1.4rem; border-radius: 50px; margin-bottom: 2rem;
-            background: linear-gradient(135deg, rgba(0,212,255,0.1), rgba(8,145,178,0.1));
-            border: 1px solid rgba(0,212,255,0.25);
-            font-size: 0.82rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--cyan);
-        }
-        .hero h1 {
-            font-family: 'Space Grotesk', sans-serif;
-            font-size: clamp(3rem, 6vw, 5.2rem); font-weight: 800;
-            line-height: 1.05; letter-spacing: -0.05em;
-            background: linear-gradient(160deg, #fff 0%, #b0e8ff 55%, #00d4ff 100%);
-            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
-            margin-bottom: 1.5rem;
-        }
-        .hero-desc { max-width: 600px; margin: 0 auto; color: var(--text2); font-size: 1.15rem; line-height: 1.75; font-weight: 300; }
-
-        /* ═══ WORKSPACE ═══ */
-        .workspace {
-            display: grid;
-            grid-template-columns: 580px 1fr;
-            gap: 2rem; margin-top: 1.5rem;
-            align-items: start;
-        }
-        @media (max-width: 1200px) { .workspace { grid-template-columns: 1fr; } }
-
-        /* ═══ CARD ═══ */
-        .card {
-            background: var(--glass);
-            backdrop-filter: blur(30px) saturate(1.5);
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
+        /* ── hud elements ── */
+        .hud-wrap {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
             overflow: hidden;
-            transition: border-color 0.35s, box-shadow 0.35s;
         }
-        .card:hover { border-color: rgba(0,212,255,0.22); box-shadow: 0 0 50px rgba(0,212,255,0.06); }
-        .card + .card { margin-top: 2rem; }
 
-        .card-head {
-            display: flex; align-items: center; gap: 1rem;
-            padding: 1.6rem 2rem;
+        .radar-ring {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border: 1px solid rgba(0, 212, 255, 0.03);
+            border-radius: 50%;
+            animation: rotate-hud 20s linear infinite;
+        }
+
+        @keyframes rotate-hud {
+            from { transform: translate(-50%, -50%) rotate(0deg); }
+            to { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+
+        .side-glow-left {
+            position: fixed;
+            left: 0; top: 0; bottom: 0;
+            width: 30vw;
+            background: linear-gradient(90deg, rgba(0, 212, 255, 0.03), transparent);
+            z-index: 1;
+        }
+
+        .side-glow-right {
+            position: fixed;
+            right: 0; top: 0; bottom: 0;
+            width: 30vw;
+            background: linear-gradient(-90deg, rgba(0, 180, 216, 0.03), transparent);
+            z-index: 1;
+        }
+
+        /* ── floating neural network (canvas) ── */
+        #neuralCanvas {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* ── scan waves ── */
+        .scan-line {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+            opacity: 0.3;
+            z-index: 3;
+            pointer-events: none;
+            animation: scan-line-v 6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        }
+
+        .scan-wave-h {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: 200px;
+            background: linear-gradient(90deg, transparent, rgba(0, 212, 255, 0.05), transparent);
+            z-index: 1;
+            pointer-events: none;
+            animation: scan-wave-h-anim 10s ease-in-out infinite;
+        }
+
+        @keyframes scan-line-v {
+            0% { transform: translateY(-10vh); opacity: 0; }
+            50% { opacity: 0.3; }
+            100% { transform: translateY(110vh); opacity: 0; }
+        }
+
+        @keyframes scan-wave-h-anim {
+            0% { transform: translateX(-100%); opacity: 0; }
+            20% { opacity: 0.8; }
+            80% { opacity: 0.8; }
+            100% { transform: translateX(500%); opacity: 0; }
+        }
+
+        /* ── hud brackets ── */
+        .hud-bracket {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--cyan);
+            opacity: 0.4;
+            pointer-events: none;
+        }
+
+        .tl { top: -2px; left: -2px; border-right: 0; border-bottom: 0; }
+        .tr { top: -2px; right: -2px; border-left: 0; border-bottom: 0; }
+        .bl { bottom: -2px; left: -2px; border-right: 0; border-top: 0; }
+        .br { bottom: -2px; right: -2px; border-left: 0; border-top: 0; }
+
+        /* ── layout ── */
+        #app {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ── navbar ── */
+        nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 18px 40px;
             border-bottom: 1px solid var(--border);
-            background: linear-gradient(90deg, rgba(0,212,255,0.04), transparent);
+            background: rgba(8, 15, 24, 0.85);
+            backdrop-filter: blur(12px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
         }
-        .card-ico {
-            width: 44px; height: 44px; border-radius: 13px; flex-shrink: 0;
-            background: linear-gradient(135deg, var(--teal-dark), var(--cyan));
-            display: flex; align-items: center; justify-content: center; font-size: 1.3rem;
-            box-shadow: 0 4px 16px rgba(0,212,255,0.25);
-        }
-        .card-title { font-family: 'Space Grotesk', sans-serif; font-size: 1.25rem; font-weight: 700; }
-        .card-badge {
-            margin-left: auto; padding: 0.3rem 0.85rem; border-radius: 8px;
-            font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em;
-        }
-        .badge-ai { background: rgba(0,212,255,0.1); color: var(--cyan); border: 1px solid rgba(0,212,255,0.25); }
-        .badge-ok { background: rgba(16,185,129,0.1); color: #34d399; border: 1px solid rgba(16,185,129,0.3); }
 
-        /* ═══ UPLOAD DROP ZONE ═══ */
-        .drop-zone {
-            margin: 2rem;
-            border: 2px dashed rgba(0,212,255,0.28);
-            border-radius: 16px; padding: 5rem 2rem;
-            text-align: center; cursor: pointer;
-            transition: all 0.3s ease;
-            background: radial-gradient(ellipse at center, rgba(0,212,255,0.04), transparent 70%);
-            position: relative; overflow: hidden;
+        .logo-wrap {
+            display: flex;
+            align-items: center;
+            gap: 14px;
         }
-        .drop-zone::before {
-            content: ''; position: absolute; inset: 0; border-radius: 14px;
-            background: linear-gradient(135deg, rgba(0,212,255,0.06), transparent 60%);
-            opacity: 0; transition: opacity 0.3s;
-        }
-        .drop-zone:hover { border-color: var(--cyan); background: radial-gradient(ellipse at center, rgba(0,212,255,0.08), transparent 70%); }
-        .drop-zone:hover::before { opacity: 1; }
-        .drop-zone:hover .drop-ring { animation: spin-ring 4s linear infinite; }
-        .drop-ring {
-            width: 90px; height: 90px; margin: 0 auto 1.5rem;
-            border: 2px solid rgba(0,212,255,0.15); border-radius: 50%;
-            display: flex; align-items: center; justify-content: center;
-            position: relative; transition: border-color 0.3s;
-        }
-        .drop-ring::before {
-            content: ''; position: absolute; inset: -6px; border-radius: 50%;
-            border: 2px solid transparent; border-top-color: rgba(0,212,255,0.4);
-            animation: spin-ring 6s linear infinite;
-        }
-        @keyframes spin-ring { to { transform: rotate(360deg); } }
-        .drop-ico { font-size: 3rem; }
-        .drop-text { font-size: 1.2rem; font-weight: 600; color: var(--text1); margin-bottom: 0.5rem; }
-        .drop-sub  { font-size: 0.9rem; color: var(--text2); margin-bottom: 0.4rem; }
-        .drop-hint { font-size: 0.8rem; color: var(--text3); }
 
-        .preview-wrap { margin: 0 2rem 2rem; border-radius: 14px; overflow: hidden; border: 1px solid var(--border); box-shadow: 0 8px 40px rgba(0,0,0,0.4); }
-        .preview-img { width: 100%; height: auto; display: block; }
+        .logo-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #00688b 0%, #003d5c 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            box-shadow: 0 0 18px rgba(0, 180, 255, 0.3);
+        }
 
-        /* ═══ BUTTONS ═══ */
-        .btn-row { display: flex; gap: 1rem; padding: 0 2rem 2rem; }
-        .btn {
-            flex: 1; padding: 1.1rem 2rem; border: none; border-radius: 14px;
-            font-size: 1rem; font-weight: 700; cursor: pointer;
-            font-family: 'Inter', sans-serif; letter-spacing: 0.01em;
-            transition: all 0.25s; position: relative; overflow: hidden;
+        .logo-text h1 {
+            font-family: 'Syne', sans-serif;
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--white);
+            letter-spacing: 0.3px;
         }
-        .btn::after {
-            content: ''; position: absolute; inset: 0;
-            background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent); opacity: 0; transition: opacity 0.2s;
-        }
-        .btn:hover::after { opacity: 1; }
-        .btn-primary {
-            background: linear-gradient(135deg, #0891b2 0%, #00d4ff 100%);
-            color: #001a24; box-shadow: 0 6px 28px rgba(0,212,255,0.35);
-        }
-        .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 12px 40px rgba(0,212,255,0.5); }
-        .btn-primary:active { transform: translateY(0); }
-        .btn-primary:disabled { opacity: 0.35; cursor: not-allowed; transform: none; box-shadow: none; }
-        .btn-ghost { background: rgba(255,255,255,0.05); color: var(--text2); border: 1px solid var(--border); }
-        .btn-ghost:hover { background: rgba(255,255,255,0.1); color: var(--text1); }
 
-        /* ═══ LOADING ═══ */
-        .loading-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 5rem 2rem; gap: 2rem; }
-        .loader-outer {
-            width: 80px; height: 80px; position: relative;
-            border-radius: 50%; border: 2px solid rgba(0,212,255,0.1);
+        .logo-text p {
+            font-size: 10px;
+            letter-spacing: 2px;
+            color: var(--muted);
+            text-transform: uppercase;
         }
-        .loader-outer::after {
-            content: ''; position: absolute; inset: -2px; border-radius: 50%;
-            border: 3px solid transparent; border-top-color: var(--cyan);
-            animation: spin-ring 0.8s linear infinite;
-        }
-        .loader-inner {
-            position: absolute; inset: 14px; border-radius: 50%;
-            border: 2px solid transparent; border-top-color: rgba(0,212,255,0.35);
-            animation: spin-ring 1.4s linear infinite reverse;
-        }
-        .loader-dot {
-            position: absolute; inset: 28px; border-radius: 50%;
-            background: radial-gradient(circle, rgba(0,212,255,0.4), transparent);
-            animation: loadPulse 1.5s ease-in-out infinite;
-        }
-        @keyframes loadPulse { 0%,100%{opacity:0.4;transform:scale(0.8)} 50%{opacity:1;transform:scale(1.2)} }
-        .loading-text { font-size: 1rem; color: var(--text2); letter-spacing: 0.05em; }
-        .loading-dots::after { content: ''; animation: dots 1.5s steps(4) infinite; }
-        @keyframes dots { 0%{content:''} 25%{content:'.'} 50%{content:'..'} 75%{content:'...'} }
 
-        /* ═══ EMPTY STATE ═══ */
-        .empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 5rem 2rem; color: var(--text3); text-align: center; }
-        .empty-ico { font-size: 4rem; margin-bottom: 1.5rem; opacity: 0.25; }
-        .empty-title { font-size: 1.1rem; font-weight: 600; color: var(--text2); margin-bottom: 0.5rem; }
-        .empty-text { font-size: 0.9rem; line-height: 1.7; }
+        .nav-badges {
+            display: flex;
+            gap: 10px;
+        }
 
-        /* ═══ CLASSIFICATION ═══ */
-        .cls-block {
-            margin: 1.5rem 2rem;
-            padding: 1.5rem 1.8rem;
+        .badge {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            padding: 7px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 0.3px;
+            border: 1px solid var(--border);
+            background: rgba(0, 212, 255, 0.06);
+            color: var(--cyan);
+            cursor: default;
+        }
+
+        .badge .dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--success);
+            box-shadow: 0 0 8px var(--success);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1
+            }
+
+            50% {
+                opacity: 0.4
+            }
+        }
+
+        .badge-dl {
+            color: #ffd166;
+            border-color: rgba(255, 209, 102, 0.2);
+            background: rgba(255, 209, 102, 0.06);
+        }
+
+        /* ── hero ── */
+        .hero {
+            text-align: center;
+            padding: 64px 24px 40px;
+        }
+
+        .tag-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 18px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            background: var(--cyan-dim);
+            font-size: 11px;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            color: var(--cyan);
+            margin-bottom: 28px;
+        }
+
+        .hero h2 {
+            font-family: 'Syne', sans-serif;
+            font-size: clamp(32px, 5vw, 52px);
+            font-weight: 800;
+            line-height: 1.15;
+            color: var(--white);
+            margin-bottom: 18px;
+        }
+
+        .hero h2 span {
+            color: var(--cyan);
+        }
+
+        .hero p {
+            max-width: 520px;
+            margin: 0 auto;
+            color: var(--muted);
+            font-size: 15px;
+            line-height: 1.7;
+        }
+
+        /* ── main card ── */
+        main {
+            flex: 1;
+            padding: 0 40px 60px;
+        }
+
+        .analysis-card {
+            max-width: 1100px;
+            margin: 0 auto;
+            border: 1px solid var(--border);
             border-radius: 16px;
-            display: flex; align-items: center; gap: 1.5rem;
+            background: rgba(13, 26, 39, 0.85);
+            backdrop-filter: blur(8px);
+            padding: 28px 32px;
+            display: flex;
+            align-items: center;
+            gap: 28px;
+            transition: border-color 0.3s;
         }
-        .cls-benign   { background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.25); }
-        .cls-malignant{ background: rgba(244,63,94,0.08);  border: 1px solid rgba(244,63,94,0.25); }
-        .cls-normal   { background: rgba(0,212,255,0.08);  border: 1px solid rgba(0,212,255,0.25); }
-        .cls-emoji    { font-size: 2.5rem; }
-        .cls-label    { flex: 1; }
-        .cls-name     { font-family: 'Space Grotesk', sans-serif; font-size: 2rem; font-weight: 800; line-height: 1; }
-        .cls-benign   .cls-name { color: #34d399; }
-        .cls-malignant .cls-name{ color: #fb7185; }
-        .cls-normal   .cls-name { color: var(--cyan); }
-        .cls-conf { font-size: 0.85rem; color: var(--text2); margin-top: 4px; }
 
-        /* Donut */
-        .donut-wrap { flex-shrink: 0; }
+        .analysis-card:hover {
+            border-color: rgba(0, 212, 255, 0.25);
+        }
 
-        /* ═══ PROB BARS ═══ */
-        .prob-section { padding: 0 2rem 2rem; }
-        .prob-head { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--text3); margin-bottom: 1rem; }
-        .prob-row  { margin-bottom: 0.9rem; }
-        .prob-meta { display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 0.3rem; }
-        .prob-name { color: var(--text2); }
-        .prob-val  { font-weight: 700; }
-        .bar-track { height: 8px; background: rgba(255,255,255,0.05); border-radius: 10px; overflow: hidden; }
-        .bar-fill  { height: 100%; border-radius: 10px; transition: width 1.2s cubic-bezier(0.34,1.56,0.64,1); }
-        .bar-benign   { background: linear-gradient(90deg,#059669,#34d399); }
-        .bar-malignant{ background: linear-gradient(90deg,#be123c,#fb7185); }
-        .bar-normal   { background: linear-gradient(90deg,#0284c7,#00d4ff); }
+        /* upload zone */
+        .upload-zone {
+            width: 130px;
+            height: 110px;
+            flex-shrink: 0;
+            border: 2px dashed rgba(0, 212, 255, 0.3);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.25s;
+            background: rgba(0, 100, 160, 0.07);
+            overflow: hidden;
+            position: relative;
+        }
 
-        /* ═══ SEGMENTATION ═══ */
-        .area-row {
-            display: grid; grid-template-columns: 1fr 1fr;
-            gap: 1.2rem; margin: 1.5rem 2rem 0;
+        .upload-zone:hover {
+            border-color: var(--cyan);
+            background: var(--cyan-dim);
         }
-        .area-box {
-            padding: 1.4rem; border-radius: 14px; text-align: center;
-            background: rgba(0,212,255,0.04); border: 1px solid var(--border);
-        }
-        .area-num {
-            font-family: 'Space Grotesk', sans-serif;
-            font-size: 2rem; font-weight: 800; color: var(--cyan); line-height: 1;
-        }
-        .area-lbl { font-size: 0.72rem; color: var(--text3); text-transform: uppercase; letter-spacing: 0.1em; margin-top: 5px; }
 
-        .seg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; padding: 1.5rem 2rem 2rem; }
-        .seg-item { display: flex; flex-direction: column; gap: 0.6rem; }
-        .seg-lbl  { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text3); text-align: center; }
-        .seg-frame{
-            border-radius: 12px; overflow: hidden;
-            border: 1px solid var(--border); background: #000;
-            box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+        .upload-zone.has-image {
+            border-style: solid;
+            border-color: rgba(0, 212, 255, 0.4);
         }
-        .seg-img  { width: 100%; height: auto; display: block; }
-        .seg-empty{
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-            padding: 3rem 1rem; text-align: center;
-        }
-        .seg-empty-ico { font-size: 2rem; color: var(--green); margin-bottom: 0.5rem; }
-        .seg-empty-txt { font-size: 0.78rem; color: var(--text3); }
 
-        /* ═══ RECOMMENDATIONS ═══ */
-        .sev-bar {
-            display: flex; align-items: flex-start; gap: 1.2rem; flex-wrap: wrap;
-            margin: 1.5rem 2rem; padding: 1.3rem 1.5rem; border-radius: 14px;
+        .upload-zone img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 10px;
         }
-        .sev-low  { background: rgba(16,185,129,0.07); border: 1px solid rgba(16,185,129,0.2); }
-        .sev-high { background: rgba(244,63,94,0.07);  border: 1px solid rgba(244,63,94,0.2); }
-        .sev-none { background: rgba(0,212,255,0.07);  border: 1px solid rgba(0,212,255,0.2); }
-        .sev-pill {
-            padding: 0.35rem 1rem; border-radius: 50px; white-space: nowrap;
-            font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em;
-        }
-        .sev-low  .sev-pill { background: rgba(16,185,129,0.18); color: #34d399; }
-        .sev-high .sev-pill { background: rgba(244,63,94,0.18);  color: #fb7185; }
-        .sev-none .sev-pill { background: rgba(0,212,255,0.18);  color: var(--cyan); }
-        .sev-desc { font-size: 0.88rem; color: var(--text2); line-height: 1.6; flex: 1; min-width: 180px; }
 
-        /* Tabs */
-        .tabs-row { display: flex; padding: 0 2rem; gap: 0.25rem; border-bottom: 1px solid var(--border); overflow-x: auto; }
-        .tab-btn {
-            padding: 0.8rem 1.3rem; background: none; border: none; cursor: pointer;
-            font-size: 0.85rem; font-weight: 600; font-family: 'Inter', sans-serif;
-            color: var(--text3); border-bottom: 2px solid transparent;
-            transition: all 0.2s; white-space: nowrap; margin-bottom: -1px;
+        .upload-zone .icon {
+            font-size: 28px;
+            opacity: 0.6;
         }
-        .tab-btn:hover { color: var(--text2); }
-        .tab-btn.active { color: var(--cyan); border-bottom-color: var(--cyan); background: rgba(0,212,255,0.04); border-radius: 8px 8px 0 0; }
-        .tab-pane { padding: 1.8rem 2rem; animation: fadeUp 0.25s ease; }
-        @keyframes fadeUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:none} }
 
-        .tx-list { display: flex; flex-direction: column; gap: 1rem; }
-        .tx-item {
-            padding: 1.3rem 1.5rem; border-radius: 14px;
-            background: rgba(255,255,255,0.025); border: 1px solid var(--border);
+        .upload-zone .label {
+            font-size: 11px;
+            color: var(--muted);
+            letter-spacing: 0.3px;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        /* info */
+        .card-info {
+            flex: 1;
+        }
+
+        .card-info .status-title {
+            font-family: 'Syne', sans-serif;
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--cyan);
+            margin-bottom: 4px;
+        }
+
+        .card-info .status-title.waiting {
+            color: var(--muted);
+        }
+
+        .card-info .meta {
+            font-size: 12px;
+            color: var(--muted);
+            letter-spacing: 0.3px;
+        }
+
+        .meta span {
+            color: var(--success);
+        }
+
+        /* buttons */
+        .card-actions {
+            display: flex;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 10px 22px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            border: 1px solid transparent;
             transition: all 0.2s;
+            font-family: 'DM Sans', sans-serif;
         }
-        .tx-item:hover { background: rgba(0,212,255,0.05); border-color: var(--border-hi); transform: translateX(4px); }
-        .tx-name { font-weight: 700; font-size: 0.98rem; color: var(--cyan); margin-bottom: 0.4rem; }
-        .tx-desc { font-size: 0.86rem; color: var(--text2); line-height: 1.65; }
-        .tx-chips{ display: flex; gap: 0.6rem; margin-top: 0.6rem; flex-wrap: wrap; }
-        .tx-chip { font-size: 0.74rem; color: var(--text3); background: rgba(255,255,255,0.045); padding: 0.25rem 0.7rem; border-radius: 6px; }
 
-        .life-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px,1fr)); gap: 0.8rem; }
-        .life-item {
-            display: flex; align-items: flex-start; gap: 0.7rem;
-            padding: 0.9rem 1.1rem; border-radius: 12px;
-            background: rgba(255,255,255,0.025); border: 1px solid var(--border);
+        .btn-primary {
+            background: var(--cyan);
+            color: #040d14;
+            border-color: var(--cyan);
+            box-shadow: 0 0 18px var(--cyan-glow);
         }
-        .life-ico { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
-        .life-txt { font-size: 0.84rem; color: var(--text2); line-height: 1.55; }
 
-        .followup-box {
-            margin: 0 2rem 2rem; padding: 1.2rem 1.5rem; border-radius: 14px;
-            background: rgba(0,212,255,0.05); border: 1px solid rgba(0,212,255,0.2);
-            font-size: 0.87rem; color: var(--text2); line-height: 1.65;
+        .btn-primary:hover {
+            background: #33ddff;
+            box-shadow: 0 0 28px var(--cyan-glow);
         }
-        .followup-box strong { color: var(--cyan); }
 
-        /* ═══ FOOTER ═══ */
-        footer { padding: 4rem 0 2.5rem; border-top: 1px solid var(--border); margin-top: 5rem; }
+        .btn-primary:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--text);
+            border-color: var(--border);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--cyan);
+            color: var(--cyan);
+            background: var(--cyan-dim);
+        }
+
+        /* ── results panel ── */
+        #resultsPanel {
+            display: none;
+            max-width: 1100px;
+            margin: 28px auto 0;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .result-block {
+            position: relative;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            background: rgba(13, 26, 39, 0.7);
+            backdrop-filter: blur(16px);
+            padding: 24px;
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        /* glossy reflection */
+        .result-block::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(0, 212, 255, 0.4), transparent);
+            z-index: 2;
+        }
+
+        .result-block:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 30px rgba(0, 212, 255, 0.08);
+            border-color: rgba(0, 212, 255, 0.3);
+        }
+
+        .result-block h3 {
+            font-family: 'Syne', sans-serif;
+            font-size: 13px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 22px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .result-block h3::before {
+            content: '';
+            display: inline-block;
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            background: var(--cyan);
+            box-shadow: 0 0 8px var(--cyan);
+        }
+
+        /* classification */
+        .classification-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-family: 'Syne', sans-serif;
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 24px;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .badge-active {
+            animation: pulse-active 2s infinite;
+            box-shadow: 0 0 25px currentColor;
+        }
+
+        @keyframes pulse-active {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.05); opacity: 0.8; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .badge-benign {
+            background: rgba(0, 229, 160, 0.15);
+            border: 1px solid rgba(0, 229, 160, 0.4);
+            color: var(--success);
+        }
+
+        .badge-malignant {
+            background: rgba(255, 80, 80, 0.15);
+            border: 1px solid rgba(255, 80, 80, 0.4);
+            color: #ff6b6b;
+        }
+
+        .confidence-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .conf-label {
+            font-size: 12px;
+            color: var(--muted);
+            width: 80px;
+        }
+
+        .conf-bar {
+            flex: 1;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.07);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .conf-fill {
+            height: 100%;
+            border-radius: 3px;
+            background: linear-gradient(90deg, var(--teal), var(--cyan), var(--teal));
+            background-size: 200% 100%;
+            box-shadow: 0 0 10px var(--cyan-glow);
+            transition: width 1s ease;
+            animation: energy-shimmer 2s linear infinite;
+        }
+
+        @keyframes energy-shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        .conf-val {
+            font-size: 12px;
+            color: var(--white);
+            width: 42px;
+            text-align: right;
+            font-weight: 500;
+        }
+
+        /* segmentation hud wrap */
+        .seg-hud-wrap {
+            position: relative;
+            background: #000;
+            border-radius: 10px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .seg-aura {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at center, var(--cyan-dim) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 1s;
+            pointer-events: none;
+        }
+
+        .seg-hud-wrap.active .seg-aura {
+            opacity: 1;
+            animation: aura-pulse 3s infinite alternate;
+        }
+
+        @keyframes aura-pulse {
+            from { transform: scale(0.95); opacity: 0.4; }
+            to { transform: scale(1.05); opacity: 0.7; }
+        }
+
+        .seg-ring {
+            position: absolute;
+            border: 1px solid rgba(0, 212, 255, 0.08);
+            border-radius: 50%;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 1s;
+        }
+
+        .seg-hud-wrap.active .seg-ring { opacity: 1; }
+
+        #segCanvas {
+            width: 100%;
+            border-radius: 10px;
+            background: transparent;
+            display: block;
+            z-index: 2;
+        }
+
+        /* metrics */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .metric {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            padding: 14px 16px;
+        }
+
+        .metric .val {
+            font-family: 'Syne', sans-serif;
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--white);
+        }
+
+        .metric .key {
+            font-size: 11px;
+            color: var(--muted);
+            letter-spacing: 0.8px;
+            margin-top: 2px;
+            text-transform: uppercase;
+        }
+
+        /* processing overlay */
+        #processingOverlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 200;
+            background: rgba(4, 10, 18, 0.88);
+            backdrop-filter: blur(6px);
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        #processingOverlay.show {
+            display: flex;
+        }
+
+        .spinner {
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            border: 3px solid rgba(0, 212, 255, 0.15);
+            border-top-color: var(--cyan);
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        #processingOverlay p {
+            color: var(--cyan);
+            font-family: 'Syne', sans-serif;
+            font-size: 15px;
+            letter-spacing: 1px;
+        }
+
+        #procStep {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        /* disclaimer */
         .disclaimer {
-            max-width: 720px; margin: 0 auto 1.5rem;
-            padding: 1.3rem 1.8rem; border-radius: 14px;
-            background: rgba(244,63,94,0.06); border: 1px solid rgba(244,63,94,0.18);
-            font-size: 0.82rem; color: var(--text2); line-height: 1.7; text-align: center;
+            max-width: 560px;
+            margin: 48px auto 0;
+            border: 1px solid rgba(255, 201, 77, 0.2);
+            border-radius: 12px;
+            background: rgba(255, 201, 77, 0.05);
+            padding: 18px 24px;
+            text-align: center;
+            font-size: 13px;
+            color: #b0a080;
+            line-height: 1.6;
         }
-        .footer-txt { text-align: center; color: var(--text3); font-size: 0.78rem; }
 
-        @media (max-width: 700px) {
-            .workspace { grid-template-columns: 1fr; }
-            .seg-grid  { grid-template-columns: 1fr; }
-            .area-row  { grid-template-columns: 1fr; }
-            .tabs-row  { flex-wrap: nowrap; }
-            .nav-pills { display: none; }
+        .disclaimer strong {
+            color: var(--warning);
+        }
+
+        footer {
+            text-align: center;
+            padding: 24px 40px;
+            font-size: 11px;
+            color: var(--muted);
+            letter-spacing: 0.5px;
+            border-top: 1px solid var(--border);
+        }
+
+        footer span {
+            color: rgba(0, 212, 255, 0.5);
+            margin: 0 6px;
+        }
+
+        /* drag-over */
+        .upload-zone.drag-over {
+            border-color: var(--cyan);
+            background: rgba(0, 212, 255, 0.12);
+            transform: scale(1.03);
         }
     </style>
 </head>
+
 <body>
-<div class="bg-wrap">
-    <div class="bg-gradient"></div>
-    <div class="bg-grid"></div>
-    <div class="bg-orb bg-orb1"></div>
-    <div class="bg-orb bg-orb2"></div>
-    <div class="bg-orb bg-orb3"></div>
-    <div class="scanline"></div>
-</div>
-<div id="root"></div>
+    <div class="hud-wrap">
+        <div class="radar-ring" style="width:400px; height:400px;"></div>
+        <div class="radar-ring" style="width:700px; height:700px; animation-duration: 40s; animation-direction: reverse;"></div>
+        <div class="radar-ring" style="width:1000px; height:1000px; animation-duration: 60s;"></div>
+    </div>
+    <div class="side-glow-left"></div>
+    <div class="side-glow-right"></div>
+    <div class="scan-line"></div>
+    <div class="scan-wave-h"></div>
+    <canvas id="neuralCanvas"></canvas>
+    <div id="app">
 
-<script type="text/babel">
-    const { useState, useRef } = React;
+        <!-- NAV -->
+        <nav>
+            <div class="logo-wrap">
+                <div class="logo-icon">🔬</div>
+                <div class="logo-text">
+                    <h1>OncoVision AI</h1>
+                    <p>Breast Cancer Analysis Platform</p>
+                </div>
+            </div>
+            <div class="nav-badges">
+                <div class="badge"><span class="dot"></span> System Online</div>
+                <div class="badge badge-dl">⚡ Deep Learning</div>
+            </div>
+        </nav>
 
-    /* ── Animated donut ── */
-    function Donut({ pct, color, size = 120 }) {
-        const r = 44, cx = 60, cy = 60, c = 2 * Math.PI * r;
-        return (
-            <svg width={size} height={size} viewBox="0 0 120 120">
-                <circle cx={cx} cy={cy} r={r} fill="none" stroke="rgba(255,255,255,0.05)" strokeWidth="10"/>
-                <circle cx={cx} cy={cy} r={r} fill="none" stroke={color} strokeWidth="10" strokeLinecap="round"
-                    strokeDasharray={`${(pct/100)*c} ${c}`}
-                    style={{transform:'rotate(-90deg)',transformOrigin:'50% 50%',transition:'stroke-dasharray 1.2s cubic-bezier(.34,1.56,.64,1)'}}/>
-                <text x={cx} y={cy} textAnchor="middle" dominantBaseline="middle"
-                    fill="white" style={{fontFamily:"'Space Grotesk'",fontSize:'15px',fontWeight:800}}>
-                    {pct.toFixed(1)}%
-                </text>
-                <text x={cx} y={cy+18} textAnchor="middle" dominantBaseline="middle"
-                    fill="rgba(255,255,255,0.4)" style={{fontFamily:"'Inter'",fontSize:'9px',fontWeight:500,letterSpacing:'0.05em'}}>
-                    CONF
-                </text>
-            </svg>
-        );
-    }
+        <!-- HERO -->
+        <section class="hero">
+            <div class="tag-pill">⬆ MEDICAL AI</div>
+            <h2>Intelligent Tumor<br><span>Detection &amp; Analysis</span></h2>
+            <p>Upload a breast ultrasound image and our dual-model AI system will classify the tissue type and precisely
+                highlight any detected mass in real time.</p>
+        </section>
 
-    const CLS_COLOR = { benign:'#10b981', malignant:'#f43f5e', normal:'#00d4ff' };
-    const CLS_ICON  = { benign:'🟢', malignant:'🔴', normal:'🔵' };
-    const PROB_ORDER = ['Benign','Malignant','Normal'];
+        <!-- MAIN -->
+        <main>
+            <div class="analysis-card" id="analysisCard">
+                <div class="hud-bracket tl"></div>
+                <div class="hud-bracket tr"></div>
+                <div class="hud-bracket bl"></div>
+                <div class="hud-bracket br"></div>
+                
+                <!-- Upload -->
+                <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()"
+                    title="Click or drag an image">
+                    <div class="icon" id="uploadIcon">🩻</div>
+                    <div class="label" id="uploadLabel">Diagnostic Upload</div>
+                    <img id="previewImg" style="display:none" alt="preview" />
+                </div>
+                <input type="file" id="fileInput" accept="image/*" />
 
-    function App() {
-        const [imgData,   setImgData]   = useState(null);
-        const [preview,   setPreview]   = useState(null);
-        const [loading,   setLoading]   = useState(false);
-        const [results,   setResults]   = useState(null);
-        const [tab,       setTab]       = useState('treatments');
-        const [dragging,  setDragging]  = useState(false);
-        const fileRef = useRef();
+                <!-- Status -->
+                <div class="card-info">
+                    <div class="status-title waiting" id="statusTitle">Awaiting Ultrasound Data</div>
+                    <div class="meta" id="statusMeta">BUSI Dataset Model Ready · <span>Spatial Analysis Active</span>
+                    </div>
+                </div>
 
-        const API = 'http://localhost:5055/api';
+                <!-- Buttons -->
+                <div class="card-actions">
+                    <button class="btn btn-primary" id="btnRun" disabled onclick="runAnalysis()">🧬 Run
+                        Analysis</button>
+                    <button class="btn btn-secondary" onclick="loadSample()">🖼 Sample</button>
+                    <button class="btn btn-secondary" onclick="resetAll()">♻ Reset</button>
+                </div>
+            </div>
 
-        const loadFile = f => {
-            if (!f) return;
-            const r = new FileReader();
-            r.onloadend = () => { setPreview(r.result); setImgData(r.result); setResults(null); };
-            r.readAsDataURL(f);
-            // Clear input value so the same file (or any new file) always triggers onChange
-            if (fileRef.current) fileRef.current.value = '';
-        };
+            <!-- RESULTS -->
+            <div id="resultsPanel">
+                <div class="results-grid">
+                    <!-- Classification -->
+                    <div class="result-block">
+                        <h3>Classification Result</h3>
+                        <div class="classification-badge" id="classBadge"></div>
+                        <div id="confBars"></div>
+                    </div>
 
-        const handleDrop = e => {
-            e.preventDefault(); setDragging(false);
+                    <!-- Segmentation -->
+                    <div class="result-block">
+                        <h3>Segmentation Map</h3>
+                        <div class="seg-hud-wrap" id="segHud">
+                            <div class="seg-aura"></div>
+                            <div class="seg-ring" style="width: 250px; height: 250px; animation: rotate-hud 15s linear infinite;"></div>
+                            <div class="seg-ring" style="width: 180px; height: 180px; animation: rotate-hud 10s linear infinite reverse;"></div>
+                            <canvas id="segCanvas"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Metrics -->
+                    <div class="result-block" style="grid-column:1/-1">
+                        <h3>Diagnostic Metrics</h3>
+                        <div class="metrics-grid" id="metricsGrid"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Disclaimer -->
+            <div class="disclaimer">
+                ⚠️ <strong>Medical Disclaimer:</strong> This tool is for educational and research purposes only. It is
+                NOT a substitute for professional medical advice, diagnosis, or treatment. Always consult a qualified
+                healthcare provider with any medical concerns.
+            </div>
+        </main>
+
+        <footer>
+            OncoVision AI © 2026 <span>·</span> Powered by TensorFlow &amp; Deep Learning <span>·</span> Dataset: BUSI
+            (Kaggle) <span>·</span> Models: U-Net Segmentation + CNN Classifier
+        </footer>
+    </div>
+
+    <!-- Processing Overlay -->
+    <div id="processingOverlay">
+        <div class="spinner"></div>
+        <p id="procMsg">Analyzing Image...</p>
+        <div id="procStep">Initializing dual-model pipeline</div>
+    </div>
+
+    <script>
+        let currentImage = null;
+
+        // ── dynamic neural network (canvas) ──
+        class NeuralNetwork {
+            constructor() {
+                this.canvas = document.getElementById('neuralCanvas');
+                this.ctx = this.canvas.getContext('2d');
+                this.particles = [];
+                this.count = 50;
+                this.resize();
+                window.addEventListener('resize', () => this.resize());
+                this.init();
+                this.animate();
+            }
+
+            resize() {
+                this.canvas.width = window.innerWidth;
+                this.canvas.height = window.innerHeight;
+            }
+
+            init() {
+                for (let i = 0; i < this.count; i++) {
+                    this.particles.push({
+                        x: Math.random() * this.canvas.width,
+                        y: Math.random() * this.canvas.height,
+                        vx: (Math.random() - 0.5) * 0.5,
+                        vy: -Math.random() * 0.8 - 0.2, // Upward drift
+                        size: Math.random() * 2 + 1
+                    });
+                }
+            }
+
+            draw() {
+                this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+                this.ctx.fillStyle = 'rgba(0, 212, 255, 0.2)';
+                this.ctx.strokeStyle = 'rgba(0, 212, 255, 0.05)';
+
+                for (let i = 0; i < this.particles.length; i++) {
+                    let p = this.particles[i];
+                    this.ctx.beginPath();
+                    this.ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    this.ctx.fill();
+
+                    p.x += p.vx;
+                    p.y += p.vy;
+
+                    if (p.y < -10) p.y = this.canvas.height + 10;
+                    if (p.x < -10) p.x = this.canvas.width + 10;
+                    if (p.x > this.canvas.width + 10) p.x = -10;
+
+                    for (let j = i + 1; j < this.particles.length; j++) {
+                        let p2 = this.particles[j];
+                        let dx = p.x - p2.x;
+                        let dy = p.y - p2.y;
+                        let dist = Math.sqrt(dx * dx + dy * dy);
+
+                        if (dist < 150) {
+                            this.ctx.lineWidth = 1 - dist / 150;
+                            this.ctx.beginPath();
+                            this.ctx.moveTo(p.x, p.y);
+                            this.ctx.lineTo(p2.x, p2.y);
+                            this.ctx.stroke();
+                        }
+                    }
+                }
+            }
+
+            animate() {
+                this.draw();
+                requestAnimationFrame(() => this.animate());
+            }
+        }
+
+        new NeuralNetwork();
+
+        // ── drag & drop ──
+        const zone = document.getElementById('uploadZone');
+        zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-over'); });
+        zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+        zone.addEventListener('drop', e => {
+            e.preventDefault(); zone.classList.remove('drag-over');
             const f = e.dataTransfer.files[0];
             if (f && f.type.startsWith('image/')) loadFile(f);
-        };
+        });
 
-        const analyze = async () => {
-            if (!imgData) return;
-            setLoading(true);
+        document.getElementById('fileInput').addEventListener('change', e => {
+            if (e.target.files[0]) loadFile(e.target.files[0]);
+        });
+
+        function loadFile(file) {
+            const reader = new FileReader();
+            reader.onload = ev => setImage(ev.target.result);
+            reader.readAsDataURL(file);
+        }
+
+        function setImage(src) {
+            currentImage = src;
+            const img = document.getElementById('previewImg');
+            const icon = document.getElementById('uploadIcon');
+            const lbl = document.getElementById('uploadLabel');
+            img.src = src; img.style.display = 'block';
+            icon.style.display = 'none'; lbl.style.display = 'none';
+            zone.classList.add('has-image');
+            document.getElementById('statusTitle').textContent = 'Image Loaded Successfully';
+            document.getElementById('statusTitle').classList.remove('waiting');
+            document.getElementById('btnRun').disabled = false;
+            document.getElementById('resultsPanel').style.display = 'none';
+        }
+
+        // ── sample image (base64 grey placeholder) ──
+        function loadSample() {
+            const c = document.createElement('canvas');
+            c.width = 200; c.height = 200;
+            const ctx = c.getContext('2d');
+            // simulate greyscale ultrasound look
+            const g = ctx.createRadialGradient(100, 100, 10, 100, 100, 95);
+            g.addColorStop(0, '#555'); g.addColorStop(0.4, '#333'); g.addColorStop(1, '#111');
+            ctx.fillStyle = g; ctx.fillRect(0, 0, 200, 200);
+            // speckle noise
+            for (let i = 0; i < 3000; i++) {
+                ctx.fillStyle = `rgba(255,255,255,${Math.random() * 0.15})`;
+                ctx.fillRect(Math.random() * 200, Math.random() * 200, 1, 1);
+            }
+            // mass
+            ctx.beginPath(); ctx.ellipse(105, 95, 28, 22, 0.3, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(200,200,200,0.6)'; ctx.fill();
+            setImage(c.toDataURL());
+        }
+
+        function resetAll() {
+            currentImage = null;
+            document.getElementById('previewImg').style.display = 'none';
+            document.getElementById('uploadIcon').style.display = '';
+            document.getElementById('uploadLabel').style.display = '';
+            zone.classList.remove('has-image');
+            document.getElementById('statusTitle').textContent = 'Awaiting Ultrasound Data';
+            document.getElementById('statusTitle').classList.add('waiting');
+            document.getElementById('btnRun').disabled = true;
+            document.getElementById('resultsPanel').style.display = 'none';
+            document.getElementById('fileInput').value = '';
+            
+            // Reset HUD
+            document.getElementById('segHud').classList.remove('active');
+            document.getElementById('classBadge').className = 'classification-badge';
+        }
+
+        async function runAnalysis() {
+            if (!currentImage) return;
+            const overlay = document.getElementById('processingOverlay');
+            const procStep = document.getElementById('procStep');
+            const procMsg = document.getElementById('procMsg');
+            
+            overlay.classList.add('show');
+            procMsg.textContent = "Analyzing scan...";
+            procStep.textContent = "Connecting to diagnostic server...";
+
             try {
-                const res = await fetch(`${API}/predict`, {
-                    method:'POST', headers:{'Content-Type':'application/json'},
-                    body: JSON.stringify({ image: imgData })
+                const response = await fetch('/api/predict', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ image: currentImage })
                 });
-                const data = await res.json();
-                setResults(data); setTab('treatments');
-            } catch(e) {
-                alert('Cannot reach server. Is app.py running?');
-            } finally { setLoading(false); }
-        };
 
-        // Reset clears everything including the file input ref
-        const reset = () => {
-            setImgData(null); setPreview(null); setResults(null);
-            if (fileRef.current) fileRef.current.value = '';
-        };
+                if (!response.ok) throw new Error('Prediction failed');
+                const data = await response.json();
 
-        // Upload a new image without losing current results until new one is picked
-        const uploadNew = () => { if (fileRef.current) fileRef.current.click(); };
+                procStep.textContent = "Processing results...";
+                showResults(data);
+            } catch (err) {
+                console.error('API Error:', err);
+                alert('Prediction failed: Unable to connect to diagnostic server.');
+            } finally {
+                overlay.classList.remove('show');
+            }
+        }
 
-        const cls = results?.classification;
-        const seg = results?.segmentation;
-        const rec = results?.recommendations;
-        const clsKey = cls?.predicted_class?.toLowerCase() || '';
-        const sevKey = rec?.severity?.toLowerCase() || 'none';
+        function showResults(data) {
+            const cls = data.classification || {};
+            const seg = data.segmentation || {};
+            
+            // Strictly Binary Results (Using user's requested key naming)
+            const finalClass = cls.predicted_class || cls.label || "Benign";
+            const confidence = cls.confidence || 0;
+            const label = finalClass.toLowerCase();
 
-        return (
-            <div className="shell">
-                {/* ── NAV ── */}
-                <nav className="nav">
-                    <div className="nav-brand">
-                        <div className="nav-logo">🔬</div>
-                        <div>
-                            <div className="nav-wordmark">OncoVision AI</div>
-                            <div className="nav-sub">Breast Cancer Analysis Platform</div>
-                        </div>
-                    </div>
-                    <div className="nav-pills">
-                        <div className="pill pill-online"><div className="dot-blink"></div>System Online</div>
-                        <div className="pill pill-model">⚡ Deep Learning</div>
-                    </div>
-                </nav>
+            // Updated Badge
+            const badge = document.getElementById('classBadge');
+            badge.className = 'classification-badge ' + 
+                (label === 'benign' ? 'badge-benign' : 'badge-malignant') +
+                ' badge-active';
+            badge.innerHTML = (label === 'benign' ? '✅' : '⚠️') + ' ' + finalClass;
 
-                {/* ── HERO ── */}
-                <div className="hero">
-                    <div className="hero-eyebrow">⚕️ Medical AI</div>
-                    <h1>Intelligent Tumor<br/>Detection & Analysis</h1>
-                    <p className="hero-desc">
-                        Upload a breast ultrasound image and our dual-model AI system will classify the tissue type
-                        and precisely highlight any detected mass in real time.
-                    </p>
-                </div>
+            // Trigger Segmentation HUD
+            const segHud = document.getElementById('segHud');
+            segHud.classList.add('active');
 
-                {/* ── WORKSPACE ── */}
-                <div className="workspace">
+            // Updated Bars (Binary Only)
+            const labels = ['Benign', 'Malignant'];
+            const vals = [cls.benign || 0, cls.malignant || 0];
+            document.getElementById('confBars').innerHTML = labels.map((l, i) => `
+                <div class="confidence-row">
+                    <div class="conf-label">${l}</div>
+                    <div class="conf-bar"><div class="conf-fill" style="width:0%" data-w="${(vals[i] * 100).toFixed(1)}%"></div></div>
+                    <div class="conf-val">${(vals[i] * 100).toFixed(1)}%</div>
+                </div>`).join('');
 
-                    {/* ── LEFT COLUMN ── */}
-                    <div>
-                        {/* Upload Card */}
-                        <div className="card">
-                            <div className="card-head">
-                                <div className="card-ico">📤</div>
-                                <span className="card-title">Upload Ultrasound Image</span>
-                                <span className="card-badge badge-ai">AI READY</span>
-                            </div>
+            setTimeout(() => {
+                document.querySelectorAll('.conf-fill').forEach(el => {
+                    el.style.width = el.dataset.w;
+                });
+            }, 100);
 
-                            <input ref={fileRef} type="file" id="imageUpload" accept="image/*"
-                                style={{display:'none'}}
-                                onChange={e => { loadFile(e.target.files[0]); }} />
+            // Segmentation
+            if (seg.overlay) {
+                drawSegmentation(seg.overlay);
+            }
 
-                            {preview ? (
-                                <div className="preview-wrap" style={{margin:'2rem', cursor:'pointer', position:'relative'}}
-                                    onClick={uploadNew}
-                                    title="Click to swap image">
-                                    <img src={preview} alt="Preview" className="preview-img" />
-                                    <div style={{
-                                        position:'absolute', bottom:'0.6rem', right:'0.8rem',
-                                        background:'rgba(0,0,0,0.6)', borderRadius:'8px',
-                                        padding:'0.25rem 0.7rem', fontSize:'0.75rem', color:'#00d4ff'
-                                    }}>📂 Click to swap</div>
-                                </div>
-                            ) : (
-                                <div className={`drop-zone${dragging?' dragging':''}`}
-                                    onClick={() => fileRef.current.click()}
-                                    onDragOver={e => { e.preventDefault(); setDragging(true); }}
-                                    onDragLeave={() => setDragging(false)}
-                                    onDrop={handleDrop}>
-                                    <div className="drop-ring">
-                                        <div className="drop-ico">🩻</div>
-                                    </div>
-                                    <div className="drop-text">Drop your image here</div>
-                                    <div className="drop-sub">or click to browse files</div>
-                                    <div className="drop-hint">Supports PNG · JPG · JPEG</div>
-                                </div>
-                            )}
+            // Metrics (Using the new binary confidence result)
+            document.getElementById('metricsGrid').innerHTML = `
+                <div class="metric"><div class="val">${(confidence * 100).toFixed(1)}%</div><div class="key">Confidence</div></div>
+                <div class="metric"><div class="val">${seg.tumor_percentage || 0}%</div><div class="key">Tumor Coverage</div></div>
+                <div class="metric"><div class="val">${seg.tumor_area_pixels || 0}</div><div class="key">Mask Pixels</div></div>
+                <div class="metric"><div class="val">Active</div><div class="key">Diagnostic Local</div></div>`;
 
-                            <div className="btn-row">
-                                <button className="btn btn-primary" onClick={analyze} disabled={!imgData || loading}>
-                                    {loading ? '⏳ Analyzing…' : '🔍 Run Analysis'}
-                                </button>
-                                <button className="btn btn-ghost" onClick={uploadNew} disabled={loading}
-                                    title="Upload a different image">
-                                    📂 New Image
-                                </button>
-                                {preview && <button className="btn btn-ghost" onClick={reset} title="Clear everything">↺ Reset</button>}
-                            </div>
-                        </div>
+            document.getElementById('resultsPanel').style.display = 'block';
+            document.getElementById('resultsPanel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
 
-                        {/* Classification Card */}
-                        {!loading && cls && (
-                            <div className="card">
-                                <div className="card-head">
-                                    <div className="card-ico">🧬</div>
-                                    <span className="card-title">Classification Result</span>
-                                </div>
-
-                                <div className={`cls-block cls-${clsKey}`}>
-                                    <div className="cls-emoji">{CLS_ICON[clsKey] || '⚪'}</div>
-                                    <div className="cls-label">
-                                        <div className="cls-name">{cls.predicted_class}</div>
-                                        <div className="cls-conf">Confidence: {(cls.confidence*100).toFixed(2)}%</div>
-                                    </div>
-                                    <div className="donut-wrap">
-                                        <Donut pct={cls.confidence*100} color={CLS_COLOR[clsKey]||'#00d4ff'} />
-                                    </div>
-                                </div>
-
-                                <div className="prob-section">
-                                    <div className="prob-head">Probability Distribution</div>
-                                    {PROB_ORDER.map(k => {
-                                        const v = cls.probabilities[k]*100;
-                                        return (
-                                            <div key={k} className="prob-row">
-                                                <div className="prob-meta">
-                                                    <span className="prob-name">{k}</span>
-                                                    <span className="prob-val" style={{color: CLS_COLOR[k.toLowerCase()]}}>
-                                                        {v.toFixed(1)}%
-                                                    </span>
-                                                </div>
-                                                <div className="bar-track">
-                                                    <div className={`bar-fill bar-${k.toLowerCase()}`} style={{width:`${v}%`}}></div>
-                                                </div>
-                                            </div>
-                                        );
-                                    })}
-                                </div>
-                            </div>
-                        )}
-                    </div>
-
-                    {/* ── RIGHT COLUMN ── */}
-                    <div>
-                        {/* Loading */}
-                        {loading && (
-                            <div className="card">
-                                <div className="loading-wrap">
-                                    <div className="loader-outer">
-                                        <div className="loader-inner"></div>
-                                        <div className="loader-dot"></div>
-                                    </div>
-                                    <div className="loading-text">Running AI models<span className="loading-dots"></span></div>
-                                </div>
-                            </div>
-                        )}
-
-                        {/* Empty */}
-                        {!loading && !results && (
-                            <div className="card">
-                                <div className="empty-state">
-                                    <div className="empty-ico">📋</div>
-                                    <div className="empty-title">No Analysis Yet</div>
-                                    <div className="empty-text">Upload a breast ultrasound image<br/>and click <b>Run Analysis</b> to see<br/>classification & segmentation results.</div>
-                                </div>
-                            </div>
-                        )}
-
-                        {/* Segmentation */}
-                        {!loading && seg && (
-                            <div className="card">
-                                <div className="card-head">
-                                    <div className="card-ico">🎯</div>
-                                    <span className="card-title">Tumor Segmentation</span>
-                                    {seg.tumor_percentage < 0.1 && (
-                                        <span className="card-badge badge-ok">No Tumor</span>
-                                    )}
-                                </div>
-
-                                <div className="area-row">
-                                    <div className="area-box">
-                                        <div className="area-num">{seg.tumor_percentage.toFixed(2)}%</div>
-                                        <div className="area-lbl">Tumor Coverage</div>
-                                    </div>
-                                    <div className="area-box">
-                                        <div className="area-num">{seg.tumor_area_pixels.toLocaleString()}</div>
-                                        <div className="area-lbl">Pixels Detected</div>
-                                    </div>
-                                </div>
-
-                                <div className="seg-grid">
-                                    <div className="seg-item">
-                                        <div className="seg-lbl">Segmentation Mask</div>
-                                        <div className="seg-frame">
-                                            {seg.tumor_percentage < 0.1 ? (
-                                                <div className="seg-empty">
-                                                    <div className="seg-empty-ico">✅</div>
-                                                    <div className="seg-empty-txt">No tumor region detected</div>
-                                                </div>
-                                            ) : (
-                                                <img src={seg.mask} alt="Mask" className="seg-img" />
-                                            )}
-                                        </div>
-                                    </div>
-                                    <div className="seg-item">
-                                        <div className="seg-lbl">Overlay Visualization</div>
-                                        <div className="seg-frame">
-                                            <img src={seg.overlay} alt="Overlay" className="seg-img" />
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        )}
-
-                        {/* Recommendations */}
-                        {!loading && rec && (
-                            <div className="card" style={{marginTop:'2rem'}}>
-                                <div className="card-head">
-                                    <div className="card-ico">💊</div>
-                                    <span className="card-title">Clinical Recommendations</span>
-                                </div>
-
-                                <div className={`sev-bar sev-${sevKey}`}>
-                                    <span className="sev-pill">Severity · {rec.severity}</span>
-                                    <span className="sev-desc">{rec.description}</span>
-                                </div>
-
-                                <div className="tabs-row">
-                                    {[['treatments','💉 Treatments'],['medications','💊 Medications'],['lifestyle','🏃 Lifestyle'],['diet','🥗 Diet']].map(([id,label])=>(
-                                        <button key={id} className={`tab-btn${tab===id?' active':''}`}
-                                            onClick={()=>setTab(id)}>{label}</button>
-                                    ))}
-                                </div>
-
-                                <div className="tab-pane">
-                                    {tab==='treatments' && (
-                                        <div className="tx-list">
-                                            {rec.treatments.map((t,i)=>(
-                                                <div key={i} className="tx-item">
-                                                    <div className="tx-name">{t.name}</div>
-                                                    <div className="tx-desc">{t.description}</div>
-                                                    <div className="tx-chips">
-                                                        {t.frequency && <span className="tx-chip">📅 {t.frequency}</span>}
-                                                        {t.duration  && <span className="tx-chip">⏱ {t.duration}</span>}
-                                                    </div>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    )}
-                                    {tab==='medications' && (
-                                        rec.medications.length > 0 ? (
-                                            <div className="tx-list">
-                                                {rec.medications.map((m,i)=>(
-                                                    <div key={i} className="tx-item">
-                                                        <div className="tx-name">{m.name}</div>
-                                                        {m.examples && <div style={{fontSize:'0.83rem',color:'var(--cyan)',marginBottom:'0.35rem'}}>Examples: {m.examples.join(' · ')}</div>}
-                                                        <div className="tx-desc">{m.purpose}</div>
-                                                    </div>
-                                                ))}
-                                            </div>
-                                        ) : (
-                                            <p style={{color:'var(--text3)',textAlign:'center',padding:'1.5rem',fontSize:'0.88rem'}}>No specific medications recommended.</p>
-                                        )
-                                    )}
-                                    {tab==='lifestyle' && (
-                                        <div className="life-grid">
-                                            {rec.lifestyle.map((item,i)=>(
-                                                <div key={i} className="life-item">
-                                                    <span className="life-ico">✓</span>
-                                                    <span className="life-txt">{item}</span>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    )}
-                                    {tab==='diet' && (
-                                        <div className="life-grid">
-                                            {rec.diet.map((item,i)=>(
-                                                <div key={i} className="life-item">
-                                                    <span className="life-ico">🥗</span>
-                                                    <span className="life-txt">{item}</span>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    )}
-                                </div>
-
-                                <div className="followup-box">
-                                    <strong>⚠️ Follow-Up: </strong>{rec.follow_up}
-                                </div>
-                            </div>
-                        )}
-                    </div>
-                </div>
-
-                {/* ── FOOTER ── */}
-                <footer>
-                    <div className="disclaimer">
-                        <strong>⚠️ Medical Disclaimer:</strong> This tool is for educational and research purposes only.
-                        It is NOT a substitute for professional medical advice, diagnosis, or treatment.
-                        Always consult a qualified healthcare provider with any medical concerns.
-                    </div>
-                    <div className="footer-txt">
-                        OncoVision AI © 2026 &nbsp;·&nbsp; Powered by TensorFlow & Deep Learning &nbsp;·&nbsp;
-                        Dataset: BUSI (Kaggle) &nbsp;·&nbsp; Models: U-Net Segmentation + CNN Classifier
-                    </div>
-                </footer>
-            </div>
-        );
-    }
-
-    ReactDOM.render(<App />, document.getElementById('root'));
-</script>
+        function drawSegmentation(src) {
+            const canvas = document.getElementById('segCanvas');
+            const ctx = canvas.getContext('2d');
+            const img = new Image();
+            img.onload = () => {
+                const ratio = img.height / img.width;
+                const targetWidth = canvas.offsetWidth || 400;
+                canvas.width = targetWidth;
+                canvas.height = targetWidth * ratio;
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            };
+            img.src = src;
+        }
+    </script>
 </body>
+
 </html>
